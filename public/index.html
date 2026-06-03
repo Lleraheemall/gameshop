@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameShop — Магазин ігор</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="/" class="site-logo">GameShop</a>
+      <nav class="site-nav" role="tablist" aria-label="Розділи">
+        <button type="button" data-tab="catalog" class="tab-btn tab-active" role="tab" aria-selected="true">Каталог</button>
+        <button type="button" data-tab="analytics" class="tab-btn admin-only hidden" role="tab" aria-selected="false">Аналітика</button>
+      </nav>
+      <div class="site-header__actions">
+        <button type="button" data-tab="cart" class="header-cart tab-btn" role="tab" aria-selected="false" aria-label="Кошик">
+          <svg class="header-cart__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6h15l-1.5 9h-12L6 6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M6 6 5 3H2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="9" cy="20" r="1" fill="currentColor"/>
+            <circle cx="18" cy="20" r="1" fill="currentColor"/>
+          </svg>
+          <span class="header-cart__label">Кошик</span>
+          <span id="cart-badge" class="cart-badge hidden">0</span>
+        </button>
+        <div class="site-auth">
+          <div id="auth-guest" class="site-auth__guest">
+            <button type="button" id="btn-open-login" class="btn btn-ghost btn-sm">Вхід</button>
+            <button type="button" id="btn-open-register" class="btn btn-accent btn-sm">Реєстрація</button>
+          </div>
+          <div id="auth-user" class="site-auth__user hidden">
+            <span id="auth-username" class="site-auth__name"></span>
+            <button type="button" id="btn-logout" class="btn btn-ghost btn-sm">Вийти</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div id="toast" class="hidden" role="alert"></div>
+
+    <!-- Каталог -->
+    <section id="panel-catalog" class="tab-panel" role="tabpanel">
+      <h1 class="page-title">Каталог</h1>
+      <p class="page-desc">Ігри в магазині — фільтруйте за жанром і сортуйте за ціною</p>
+
+      <div class="toolbar">
+        <div class="toolbar__group">
+          <label for="filter-genre" class="toolbar__label">Жанр</label>
+          <select id="filter-genre" class="control">
+            <option value="">Усі жанри</option>
+          </select>
+        </div>
+        <div class="toolbar__group">
+          <label for="btn-sort-price" class="toolbar__label">Сортування</label>
+          <button type="button" id="btn-sort-price" class="btn btn-ghost">Ціна: зростання</button>
+        </div>
+        <div class="toolbar__actions admin-only hidden">
+          <button type="button" id="btn-open-add-game" class="btn btn-add">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Додати гру
+          </button>
+        </div>
+      </div>
+
+      <div id="games-loading" class="loading-text hidden">Завантаження…</div>
+      <div id="games-empty" class="empty-state hidden">Ігор не знайдено. Змініть фільтр або додайте нову гру.</div>
+      <div id="games-grid" class="games-grid"></div>
+    </section>
+
+    <!-- Кошик -->
+    <section id="panel-cart" class="tab-panel hidden" role="tabpanel">
+      <h1 class="page-title">Кошик</h1>
+      <p class="page-desc">Перевірте замовлення перед оформленням</p>
+
+      <div class="cart-layout">
+        <div>
+          <div id="cart-empty" class="empty-state">
+            Кошик порожній. Натисніть «Купити» в каталозі.
+          </div>
+          <ul id="cart-list" class="hidden" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.75rem;"></ul>
+        </div>
+        <aside class="cart-summary">
+          <h2 class="cart-summary__title">Підсумок</h2>
+          <div class="cart-summary__row">
+            <span>Позицій</span>
+            <span id="cart-count">0</span>
+          </div>
+          <div class="cart-summary__total">
+            <span>Разом</span>
+            <span id="cart-total">$0.00</span>
+          </div>
+          <div id="cart-auth-info" class="cart-auth-info hidden">
+            <span class="cart-auth-info__label">Покупець</span>
+            <span id="cart-username" class="cart-auth-info__name"></span>
+          </div>
+          <p id="cart-auth-warning" class="cart-auth-warning hidden">
+            Увійдіть або зареєструйтесь, щоб оформити замовлення.
+            <button type="button" id="btn-cart-login" class="btn-text-link">Увійти</button>
+          </p>
+          <button type="button" id="btn-checkout" class="btn btn-accent" style="width:100%;" disabled>Оформити замовлення</button>
+          <button type="button" id="btn-clear-cart" class="btn btn-ghost hidden utilities-mt" style="width:100%;">Очистити кошик</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Аналітика -->
+    <section id="panel-analytics" class="tab-panel hidden" role="tabpanel">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;">
+        <div>
+          <h1 class="page-title" style="margin-bottom:0.25rem;">Аналітика</h1>
+          <p class="page-desc" style="margin:0;">Виторг і топ ігор за aggregation pipeline</p>
+        </div>
+        <button type="button" id="btn-load-analytics" class="btn btn-ghost">Оновити статистику</button>
+      </div>
+
+      <div id="analytics-loading" class="loading-text hidden">Завантаження…</div>
+      <div id="analytics-content" class="hidden">
+        <div class="stat-grid" style="margin-bottom:1.5rem;">
+          <article class="stat-card">
+            <p class="stat-card__label">Загальний виторг</p>
+            <p id="stat-revenue" class="stat-card__value">$0</p>
+            <p class="stat-card__hint">Замовлення зі статусом <code>completed</code></p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-card__label">Завершених замовлень</p>
+            <p id="stat-orders-count" class="stat-card__value">0</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-card__label">Зареєстрованих користувачів</p>
+            <p id="stat-total-users" class="stat-card__value">0</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-card__label">Усього замовлень</p>
+            <p id="stat-total-orders" class="stat-card__value">0</p>
+          </article>
+        </div>
+        <h2 class="section-heading">Низький запас ключів (&lt; 5)</h2>
+        <div id="low-stock-list" class="analytics-list" style="margin-bottom:2rem;"></div>
+        <h2 class="section-heading">Топ-3 за продажами</h2>
+        <div id="top-games-grid" class="top-games-grid"></div>
+      </div>
+      <p id="analytics-placeholder" class="empty-state">Натисніть «Оновити статистику» для завантаження даних.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">GameShop · ІНДЗ · Node.js + Express + MongoDB</footer>
+
+  <!-- Вхід / Реєстрація -->
+  <dialog id="auth-modal" class="modal">
+    <div class="modal__inner">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab auth-tab--active" data-auth-tab="login" role="tab" aria-selected="true">Вхід</button>
+        <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Реєстрація</button>
+      </div>
+
+      <form id="form-login" class="modal__form auth-panel" data-auth-panel="login">
+        <div>
+          <label for="login-email" class="label">Email або імʼя користувача</label>
+          <input id="login-email" name="email" type="text" required class="input-field" autocomplete="username" placeholder="admin або admin@gameshop.com" />
+        </div>
+        <div>
+          <label for="login-password" class="label">Пароль</label>
+          <input id="login-password" name="password" type="password" required class="input-field" autocomplete="current-password" minlength="5" placeholder="Мінімум 5 символів" />
+        </div>
+        <p id="login-error" class="form-error hidden" role="alert"></p>
+        <div class="modal__footer" style="border-top:none;padding-top:0;">
+          <button type="button" id="btn-cancel-auth" class="btn btn-ghost">Скасувати</button>
+          <button type="submit" class="btn btn-accent">Увійти</button>
+        </div>
+      </form>
+
+      <form id="form-register" class="modal__form auth-panel hidden" data-auth-panel="register">
+        <div>
+          <label for="register-username" class="label">Імʼя користувача</label>
+          <input id="register-username" name="username" type="text" required class="input-field" autocomplete="username" minlength="2" placeholder="player_one" />
+        </div>
+        <div>
+          <label for="register-email" class="label">Email</label>
+          <input id="register-email" name="email" type="email" required class="input-field" autocomplete="email" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label for="register-password" class="label">Пароль</label>
+          <input id="register-password" name="password" type="password" required class="input-field" autocomplete="new-password" minlength="5" placeholder="Мінімум 5 символів" />
+        </div>
+        <p id="register-error" class="form-error hidden" role="alert"></p>
+        <div class="modal__footer" style="border-top:none;padding-top:0;">
+          <button type="button" class="btn btn-ghost btn-cancel-auth">Скасувати</button>
+          <button type="submit" class="btn btn-accent">Створити акаунт</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Додати гру -->
+  <dialog id="add-game-modal" class="modal">
+    <div class="modal__inner">
+      <h2 class="modal__title">Нова гра</h2>
+      <form id="form-add-game" class="modal__form">
+        <div>
+          <label for="game-title" class="label">Назва</label>
+          <input id="game-title" name="title" type="text" required class="input-field" placeholder="Cyber Quest" />
+        </div>
+        <div class="modal__grid modal__grid--2">
+          <div>
+            <label for="game-genre" class="label">Жанр</label>
+            <input id="game-genre" name="genre" type="text" required class="input-field" placeholder="RPG" />
+          </div>
+          <div>
+            <label for="game-developer" class="label">Розробник</label>
+            <input id="game-developer" name="developer" type="text" class="input-field" placeholder="Studio X" />
+          </div>
+        </div>
+        <div class="modal__grid modal__grid--2">
+          <div>
+            <label for="game-price" class="label">Ціна ($)</label>
+            <input id="game-price" name="price" type="number" min="0" step="0.01" required class="input-field" />
+          </div>
+          <div>
+            <label for="game-stock" class="label">На складі</label>
+            <input id="game-stock" name="stock" type="number" min="0" required class="input-field" />
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button type="button" id="btn-cancel-add" class="btn btn-ghost">Скасувати</button>
+          <button type="submit" class="btn btn-accent">Додати</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Редагувати гру -->
+  <dialog id="edit-modal" class="modal">
+    <div class="modal__inner">
+      <h2 class="modal__title">Редагувати гру</h2>
+      <form id="form-edit-game" class="modal__form">
+        <input type="hidden" id="edit-game-id" />
+        <div>
+          <label for="edit-title" class="label">Назва</label>
+          <input id="edit-title" name="title" type="text" required class="input-field" />
+        </div>
+        <div class="modal__grid modal__grid--2">
+          <div>
+            <label for="edit-genre" class="label">Жанр</label>
+            <input id="edit-genre" name="genre" type="text" required class="input-field" />
+          </div>
+          <div>
+            <label for="edit-price" class="label">Ціна ($)</label>
+            <input id="edit-price" name="price" type="number" min="0" step="0.01" required class="input-field" />
+          </div>
+        </div>
+        <div class="modal__grid modal__grid--2">
+          <div>
+            <label for="edit-stock" class="label">Склад</label>
+            <input id="edit-stock" name="stock" type="number" min="0" required class="input-field" />
+          </div>
+          <div>
+            <label for="edit-developer" class="label">Розробник</label>
+            <input id="edit-developer" name="developer" type="text" class="input-field" />
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button type="button" id="btn-cancel-edit" class="btn btn-ghost">Скасувати</button>
+          <button type="submit" class="btn btn-accent">Зберегти</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="/js/app.js" type="module"></script>
+</body>
+</html>
